@@ -57,6 +57,8 @@ func NewStudentUseCase(repo StudentRepo, stuCache *cache.StudentCache, logger lo
 func (s *StudentUseCase) GetStudent(ctx context.Context, id int32) (*Student, error) {
 	// 先查缓存，再查数据库
 	if stu, err := s.stuCache.GetStudent(ctx, id); err == nil && stu != nil {
+
+		log.Infof("缓存命中,查询到学生信息")
 		return (*Student)(stu), nil
 	}
 
@@ -120,6 +122,7 @@ func (s *StudentUseCase) CreateStudent(ctx context.Context, student *Student) (*
 
 	// 创建记录，写入缓存
 	student.Id = id
+	log.Infof("创建学生记录写入缓存")
 	s.stuCache.SetStudent(ctx, id, student, 5*time.Minute)
 
 	return student, nil
@@ -127,12 +130,11 @@ func (s *StudentUseCase) CreateStudent(ctx context.Context, student *Student) (*
 
 // UpdateStudent 更新学生信息
 func (s *StudentUseCase) UpdateStudent(ctx context.Context, student *Student) (*Student, error) {
+
+	log.Info("biz/student.go-UpdateStudent开始")
 	// 参数校验
 	if student.Id <= 0 {
 		return nil, errors.New(400, "InvalidId", "ID不能为空")
-	}
-	if err := s.validateStudent(student); err != nil {
-		return nil, err
 	}
 
 	// 检查学号是否被其他学生使用
@@ -151,6 +153,7 @@ func (s *StudentUseCase) UpdateStudent(ctx context.Context, student *Student) (*
 	}
 
 	// 更新数据库，删除缓存
+	log.Infof("更新学生记录失效缓存")
 	s.stuCache.DeleteStudent(ctx, stu.Id)
 
 	return stu, nil
@@ -168,6 +171,7 @@ func (s *StudentUseCase) DeleteStudent(ctx context.Context, id int32) (int32, er
 	}
 
 	// 删除缓存
+	log.Infof("删除学生记录失效缓存")
 	s.stuCache.DeleteStudent(ctx, stuId)
 
 	return stuId, nil
@@ -200,6 +204,7 @@ func (s *StudentUseCase) UpdateStudentStatus(ctx context.Context, id int32, stat
 	}
 
 	// 更新状态后删除缓存
+	log.Infof("更新学生状态失效缓存")
 	s.stuCache.DeleteStudent(ctx, id)
 	return nil
 }
@@ -256,7 +261,7 @@ func (s *StudentUseCase) validateStudent(student *Student) error {
 	return nil
 }
 
-// GetStudentStatusText 获取状态文本
+// GetStudentStatusText 获取状态常量
 func (s *StudentUseCase) GetStudentStatusText(status int32) string {
 	switch status {
 	case 1:
