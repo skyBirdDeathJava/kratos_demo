@@ -1,0 +1,103 @@
+
+syntax = "proto3"; //语法版本
+
+import "google/api/annotations.proto";
+
+option go_package = "student/api/student/v1;v1";  //指定生成api接口(grpc,http)go文件的包路径,以及包名
+
+
+service student { //学生服务
+
+   rpc GetStudent(GetStudentRequest) returns (GetStudentResponse){
+
+     option(google.api.http) = {
+       get: "/v1/students/{id}"
+     };
+   }
+
+   rpc CreateStudent(CreateStudentRequest) returns (CreateStudentResponse){
+
+     option(google.api.http) = {
+
+       post: "/v1/students"
+       body: "*" //表示将所有请求参数映射到请求消息体中
+
+     };
+   }
+
+   //根据id更新某个字段信息
+   rpc UpdateStudent(UpdateStudentRequest) returns (UpdateStudentResponse) {
+
+     option(google.api.http) = {
+       put: "/v1/students/{id}" //路径参数+json参数映射到请求消息体中
+       body: "*"
+     };
+
+   }
+
+   rpc DeleteStudent(DeleteStudentRequest) returns (DeleteStudentResponse) {
+
+
+     option(google.api.http) = {
+
+       delete: "v1/students/{id}"
+     };
+
+
+   }
+}
+
+
+
+message GetStudentRequest{
+
+  int32 id = 1; //数字是字段编号,从1开始编号
+
+}
+
+message GetStudentResponse{
+  int32 id = 1;
+  string name = 2;
+  int32 age = 3;
+  string sex = 4;
+}
+
+
+message CreateStudentRequest{
+  string name = 2;
+  int32 age = 3;
+  string sex = 4;
+}
+
+message CreateStudentResponse{
+
+  int32 id = 1;
+
+}
+
+message UpdateStudentRequest{
+
+  int32 id = 1;
+  string name = 2;
+  int32 age = 3;
+  string sex = 4;
+}
+
+message UpdateStudentResponse{
+
+  int32 id = 1;
+
+}
+
+message DeleteStudentRequest{
+
+  int32 id = 1;
+
+}
+
+message DeleteStudentResponse{
+
+  int32 id = 1;
+
+}
+

@@ -1,0 +1,19 @@
+
+syntax="proto3";
+
+import "errors/errors.proto";
+
+option go_package = "student/api/student/v1;v1";
+
+enum ErrorReason {//ErrorReason 的枚举类型，用于表示系统中可能出现的各种错误原因。
+
+  //ERROR_NAME = 枚举值 [(errors.code) = HTTP状态码]; 将枚举名和值与状态吗对应起来
+
+  option(errors.default_code) = 500;
+
+
+  USER_NOT_FOUND = 0 [(errors.code) = 404]; // 用户没有找到
+  CONTENT_MISSING = 1 [(errors.code) = 400]; //请求参数错误
+
+
+ }
