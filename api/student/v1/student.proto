@@ -1,103 +1,175 @@
-
 syntax = "proto3"; //语法版本
 
 import "google/api/annotations.proto";
+import "google/protobuf/empty.proto";
 
 option go_package = "student/api/student/v1;v1";  //指定生成api接口(grpc,http)go文件的包路径,以及包名
 
+service Student { //学生服务
 
-service student { //学生服务
+  rpc GetStudent(GetStudentRequest) returns (GetStudentResponse){
+    option(google.api.http) = {
+      get: "/v1/students/{id}"
+    };
+  }
 
-   rpc GetStudent(GetStudentRequest) returns (GetStudentResponse){
+  rpc GetStudentByStudentID(GetStudentByStudentIDRequest) returns (GetStudentResponse){
+    option(google.api.http) = {
+      get: "/v1/students/student-id/{student_id}"
+    };
+  }
 
-     option(google.api.http) = {
-       get: "/v1/students/{id}"
-     };
-   }
+  rpc GetStudentByEmail(GetStudentByEmailRequest) returns (GetStudentResponse){
+    option(google.api.http) = {
+      get: "/v1/students/email/{email}"
+    };
+  }
 
-   rpc CreateStudent(CreateStudentRequest) returns (CreateStudentResponse){
+  rpc CreateStudent(CreateStudentRequest) returns (CreateStudentResponse){
+    option(google.api.http) = {
+      post: "/v1/students"
+      body: "*"
+    };
+  }
 
-     option(google.api.http) = {
+  rpc UpdateStudent(UpdateStudentRequest) returns (UpdateStudentResponse){
+    option(google.api.http) = {
+      put: "/v1/students/{id}"
+      body: "*"
+    };
+  }
 
-       post: "/v1/students"
-       body: "*" //表示将所有请求参数映射到请求消息体中
+  rpc DeleteStudent(DeleteStudentRequest) returns (DeleteStudentResponse){
+    option(google.api.http) = {
+      delete: "/v1/students/{id}" // 前端路径传参数
+    };
+  }
 
-     };
-   }
+  rpc ListStudents(ListStudentsRequest) returns (ListStudentsResponse){
+    option(google.api.http) = {
+      get: "/v1/students"    // get 前端默认地址传参数
+    };
+  }
 
-   //根据id更新某个字段信息
-   rpc UpdateStudent(UpdateStudentRequest) returns (UpdateStudentResponse) {
+  rpc UpdateStudentStatus(UpdateStudentStatusRequest) returns (google.protobuf.Empty){
+    option(google.api.http) = {
+      patch: "/v1/students/{id}/status"
+      body: "*"            // 前端json请求体传参数
+    };
+  }
 
-     option(google.api.http) = {
-       put: "/v1/students/{id}" //路径参数+json参数映射到请求消息体中
-       body: "*"
-     };
-
-   }
-
-   rpc DeleteStudent(DeleteStudentRequest) returns (DeleteStudentResponse) {
-
-
-     option(google.api.http) = {
-
-       delete: "v1/students/{id}"
-     };
-
-
-   }
+  rpc BatchCreateStudents(BatchCreateStudentsRequest) returns (BatchCreateStudentsResponse){
+    option(google.api.http) = {
+      post: "/v1/students/batch"
+      body: "*"
+    };
+  }
 }
 
-
-
-message GetStudentRequest{
-
-  int32 id = 1; //数字是字段编号,从1开始编号
-
-}
-
-message GetStudentResponse{
+// 基础学生信息
+message StudentInfo {
   int32 id = 1;
   string name = 2;
   int32 age = 3;
   string sex = 4;
+  string email = 5;
+  string phone = 6;
+  string address = 7;
+  string class = 8;
+  string student_id = 9;
+  int32 status = 10;
+  int32 created_at = 11;
+  int32 updated_at = 12;
 }
 
+message GetStudentRequest {
+  int32 id = 1;
+}
 
-message CreateStudentRequest{
+message GetStudentByStudentIDRequest {
+  string student_id = 1;
+}
+
+message GetStudentByEmailRequest {
+  string email = 1;
+}
+
+message GetStudentResponse {
+  StudentInfo student = 1;
+}
+
+message CreateStudentRequest {
+  string name = 1;
+  int32 age = 2;
+  string sex = 3;
+  string email = 4;
+  string phone = 5;
+  string address = 6;
+  string class = 7;
+  string student_id = 8;
+  int32 status = 9;
+}
+
+message CreateStudentResponse {
+  int32 id = 1;
+}
+
+message UpdateStudentRequest {
+  int32 id = 1;
   string name = 2;
   int32 age = 3;
   string sex = 4;
+  string email = 5;
+  string phone = 6;
+  string address = 7;
+  string class = 8;
+  string student_id = 9;
+  int32 status = 10;
 }
 
-message CreateStudentResponse{
+message UpdateStudentResponse {
+  StudentInfo student = 1;
+}
 
+message DeleteStudentRequest {
   int32 id = 1;
-
 }
 
-message UpdateStudentRequest{
-
+message DeleteStudentResponse {
   int32 id = 1;
-  string name = 2;
-  int32 age = 3;
-  string sex = 4;
 }
 
-message UpdateStudentResponse{
+message ListStudentsRequest {
+  int32 page = 1;
+  int32 page_size = 2;
+  string class = 3;
+  int32 status = 4;
+  string name = 5;
+}
 
+message ListStudentsResponse {
+  repeated StudentInfo students = 1;
+  int64 total = 2;
+  int32 page = 3;
+  int32 page_size = 4;
+}
+
+message UpdateStudentStatusRequest {
   int32 id = 1;
-
+  int32 status = 2;
 }
 
-message DeleteStudentRequest{
-
-  int32 id = 1;
-
+message BatchCreateStudentsRequest {
+  repeated CreateStudentRequest students = 1;
 }
 
-message DeleteStudentResponse{
-
-  int32 id = 1;
-
+message BatchCreateStudentsResponse {
+  repeated int32 ids = 1;
 }
 
+// 错误定义
+message Error {
+  int32 code = 1;
+  string reason = 2;
+  string message = 3;
+}

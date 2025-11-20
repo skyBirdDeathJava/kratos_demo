@@ -3,6 +3,7 @@ package data
 import (
 	"student/internal/biz"
 
+	"github.com/go-kratos/kratos/v2/log"
 	"gorm.io/gorm"
 )
 
@@ -82,28 +83,51 @@ func (s *studentRepo) CreateStudent(stu *biz.Student) (int32, error) {
 
 // UpdateStudent 更新学生信息
 func (s *studentRepo) UpdateStudent(stu *biz.Student) (*biz.Student, error) {
-	var stupo StudentPO
-	// 先查询再更新
-	if err := s.data.db.Where("id = ?", stu.Id).First(&stupo).Error; err != nil {
+
+	log.Info("data/student.go-UpdateStudent开始")
+	// 构建更新字段的 map，只包含非零值
+	updateData := make(map[string]interface{})
+
+	if stu.Name != "" {
+		updateData["name"] = stu.Name
+	}
+	if stu.Age > 0 {
+		updateData["age"] = stu.Age
+	}
+	if stu.Sex != "" {
+		updateData["sex"] = stu.Sex
+	}
+	if stu.Email != "" {
+		updateData["email"] = stu.Email
+	}
+	if stu.Phone != "" {
+		updateData["phone"] = stu.Phone
+	}
+	if stu.Address != "" {
+		updateData["address"] = stu.Address
+	}
+	if stu.Class != "" {
+		updateData["class"] = stu.Class
+	}
+	if stu.StudentId != "" {
+		updateData["student_id"] = stu.StudentId
+	}
+	if stu.Status > 0 {
+		updateData["status"] = stu.Status
+	}
+
+	// 直接更新，不先查询
+	if err := s.data.db.Model(&StudentPO{}).Where("id = ?", stu.Id).Updates(updateData).Error; err != nil {
 		return nil, err
 	}
 
-	// 更新所有字段
-	stupo.Name = stu.Name
-	stupo.Age = stu.Age
-	stupo.Sex = stu.Sex
-	stupo.Email = stu.Email
-	stupo.Phone = stu.Phone
-	stupo.Address = stu.Address
-	stupo.Class = stu.Class
-	stupo.StudentID = stu.StudentId
-	stupo.Status = stu.Status
-
-	if err := s.data.db.Save(&stupo).Error; err != nil {
+	// 查询更新后的数据返回
+	var updatedStu StudentPO
+	if err := s.data.db.Where("id = ?", stu.Id).First(&updatedStu).Error; err != nil {
 		return nil, err
 	}
 
-	return POTODO(&stupo), nil
+	return POTODO(&updatedStu), nil
 }
 
 // DeleteStudent 删除学生（软删除）
